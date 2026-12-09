@@ -178,4 +178,41 @@ def tableau(con, jours: int = 90) -> dict:
                            FROM corrections ORDER BY date DESC, id DESC LIMIT 30""")
     return {"jours": jours, "total": total, "par_discipline": par_discipline, "par_epreuve": par_epreuve,
             "par_chapitre": par_chapitre[:15], "par_motif": par_motif, "par_motif_discipline": par_motif_disc,
-            "champs_corriges": champs, "validateurs": validateurs, "lots": par_lot, "recents": recents}
+            "champs_corriges": champs, "validateurs": validateurs, "lots": par_lot, "recents": recents,
+            "par_difficulte": difficulte_constatee(con, depuis)}
+
+
+def difficulte_constatee(con, depuis: str) -> list[dict]:
+    """Difficulté annoncée (étiquette de l'item) contre difficulté constatée : taux de réussite des enseignants à l'aveugle
+    (clé finale) et des élèves (résultats synchronisés). Un niveau « difficile » réussi à plus de 85 % est signalé."""
+    import json
+    niveaux = {d: {"difficulte": d, "items": 0, "relectures": 0, "reussites_enseignants": 0, "reponses_eleves": 0, "reussites_eleves": 0, "trop_faciles": 0}
+               for d in ("facile", "moyen", "difficile")}
+    for r in rows(con, "SELECT difficulte, COUNT(*) n FROM items WHERE statut_validation<>'rejete' GROUP BY difficulte"):
+        if r["difficulte"] in niveaux:
+            niveaux[r["difficulte"]]["items"] = r["n"]
+    for r in rows(con, """SELECT i.difficulte, COUNT(*) n, SUM(CASE WHEN r.reponse_donnee=i.reponse THEN 1 ELSE 0 END) ok
+                          FROM relectures r JOIN items i ON i.id=r.item_id WHERE r.date>=? GROUP BY i.difficulte""", (depuis,)):
+        if r["difficulte"] in niveaux:
+            niveaux[r["difficulte"]]["relectures"] = r["n"]; niveaux[r["difficulte"]]["reussites_enseignants"] = r["ok"] or 0
+    diff_par_item = {r["id"]: r["difficulte"] for r in rows(con, "SELECT id, difficulte FROM items WHERE difficulte IS NOT NULL")}
+    par_item: dict[str, list[int]] = {}
+    for r in rows(con, "SELECT details FROM resultats WHERE date_passation>=? ORDER BY id DESC LIMIT 5000", (depuis,)):
+        try:
+            for d in json.loads(r["details"] or "[]"):
+                dif = diff_par_item.get(d.get("item_id"))
+                if dif in niveaux:
+                    niveaux[dif]["reponses_eleves"] += 1
+                    niveaux[dif]["reussites_eleves"] += 1 if d.get("juste") else 0
+                    par_item.setdefault(d["item_id"], []).append(1 if d.get("juste") else 0)
+        except (ValueError, TypeError, KeyError):
+            continue
+    for iid, res in par_item.items():
+        if diff_par_item.get(iid) == "difficile" and len(res) >= 10 and sum(res) / len(res) > 0.85:
+            niveaux["difficile"]["trop_faciles"] += 1
+    out = []
+    for d in niveaux.values():
+        d["taux_enseignants"] = round(100 * d["reussites_enseignants"] / d["relectures"]) if d["relectures"] else None
+        d["taux_eleves"] = round(100 * d["reussites_eleves"] / d["reponses_eleves"]) if d["reponses_eleves"] else None
+        out.append(d)
+    return out

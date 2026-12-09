@@ -49,6 +49,7 @@ format `{"items":[...]}` ; ou exécutez localement `python -m app.cli banque` et
 | `ATELIER_MOT_DE_PASSE`, `ATELIER_UTILISATEUR` | compte administrateur initial |
 | `CLE_SECRETE` | signature des sessions (générée automatiquement par le Blueprint) |
 | `MODELE_IA` | identifiant du modèle IA utilisé pour la génération |
-| `EXETAT_DEMO` | `1` charge la démo si la banque est vide |
+| `EXETAT_DEMO` | `1` charge la démo si la banque est vide (`0` en production, sinon la démo revient après une réinitialisation) |
+| `EXIGENCE_DEFAUT` | niveau d'exigence par défaut des productions : `standard` (25/50/25), `renforce` (10/40/50), `selection` (0/30/70) |
 | `ACTUALITE_DEBUT`, `ACTUALITE_FIN` | fenêtre temporelle de la matière Actualité (AAAA-MM-JJ), fixée par le jury à chaque session ; par défaut du 1er janvier de l'année précédente à aujourd'hui. La génération d'Actualité utilise la recherche web de l'API (facturée en plus des jetons) |
 | `RELECTURES_REQUISES` | nombre d'enseignants distincts devant avoir donné, à l'aveugle, la même réponse que la clé avant qu'une question validée soit publiée aux élèves (`1` par défaut ; `2` = double relecture) |

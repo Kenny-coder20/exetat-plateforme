@@ -15,6 +15,7 @@ from . import relecture, retours, assemblage, auth, export, generation, situatio
 from .db import connect, one, preparer, rows
 import os
 import secrets
+import uuid
 from fastapi import Depends, Request
 from fastapi.security import HTTPBasic, HTTPBasicCredentials
 
@@ -26,8 +27,8 @@ app = FastAPI(title="Plateforme items EXETAT", version="0.2")
 # ------------------------------------------------------------------ protection de l'atelier
 # Chaque enseignant se connecte avec ses identifiants (cookie de session signé). Les écritures et les pages de
 # l'atelier exigent une session ; l'espace élève et l'API de lecture restent libres.
-PREFIXES_PROTEGES = ("/validateur", "/api/generer", "/api/importer", "/api/situations/generer", "/api/export/", "/api/taches",
-                     "/api/comptes", "/api/qualite", "/api/relectures", "/api/moi/relectures", "/api/lots", "/docs", "/openapi.json")
+PREFIXES_PROTEGES = ("/validateur", "/api/generer", "/api/items/manuel", "/api/importer", "/api/situations/generer", "/api/export/", "/api/taches",
+                     "/api/comptes", "/api/reinitialiser", "/api/qualite", "/api/relectures", "/api/moi/relectures", "/api/lots", "/docs", "/openapi.json")
 PAGES_LIBRES = ("/validateur/connexion.html",)
 from starlette.responses import RedirectResponse as _Redir, Response
 
@@ -249,7 +250,8 @@ def lire_item(iid: str, request: Request):
             mienne = relecture.deja_relu(con, iid, u["identifiant"])
             it["ma_relecture"] = mienne
             it["publication"] = relecture.etat_publication(con, iid)
-            if mienne is None and it["statut_validation"] != "rejete":
+            it["auteur"] = (it.get("modele") or "") == f"enseignant:{u['identifiant']}"
+            if mienne is None and it["statut_validation"] != "rejete" and not it["auteur"]:
                 it["aveugle"] = True
                 for k in ("reponse", "correction_detaillee", "erreurs_distracteurs"):
                     it[k] = None
@@ -378,6 +380,8 @@ def valider(iid: str, v: Validation, request: Request):
             raise HTTPException(409, f"Cette question vient d'être traitée par {actuel['validateur'] or 'un collègue'} "
                                      f"({actuel['statut_validation']}). Rechargez-la avant de statuer.")
         avant = one(con, "SELECT * FROM items WHERE id=?", (iid,))
+        if v.statut == "valide" and u and (avant.get("modele") or "") == f"enseignant:{u['identifiant']}":
+            raise HTTPException(400, "Vous êtes l'auteur de cette question : sa validation revient à un autre enseignant.")
         if v.statut == "valide" and u and not relecture.deja_relu(con, iid, u["identifiant"]):
             raise HTTPException(400, "Donnez d'abord votre propre réponse à la question (relecture à l'aveugle) avant de la valider.")
         corrige, diffs = False, []
@@ -476,6 +480,7 @@ class Commande(BaseModel):
     difficulte: Optional[str] = None
     n: int = 5
     type_item: Optional[str] = None  # None = mélange selon la matière ; classique ; decision
+    exigence: Optional[str] = None  # standard | renforce | selection (répartition des difficultés)
 
 
 @app.post("/api/generer")
@@ -485,12 +490,12 @@ def api_generer(c: Commande):
         if not os.environ.get("ANTHROPIC_API_KEY"):
             raise generation.GenerationError("ANTHROPIC_API_KEY manquante dans la configuration du serveur.")
         if c.epreuve_code and not c.discipline:
-            return {"tache": taches.lancer_epreuve(c.epreuve_code, c.serie)}
+            return {"tache": taches.lancer_epreuve(c.epreuve_code, c.serie, c.exigence)}
         if not c.discipline:
             raise HTTPException(400, "discipline ou épreuve requise")
         return {"tache": taches.lancer_items(discipline=c.discipline, sous_discipline=c.sous_discipline, n=c.n,
                                              chapitre=c.chapitre, difficulte=c.difficulte, serie=c.serie,
-                                             epreuve_code=c.epreuve_code, type_item=c.type_item)}
+                                             epreuve_code=c.epreuve_code, type_item=c.type_item, exigence=c.exigence)}
     except generation.GenerationError as e:
         raise HTTPException(400, str(e))
     except Exception as e:  # noqa: BLE001
@@ -512,12 +517,94 @@ def api_tache(tid: str):
 
 @app.get("/api/prompt")
 def prompt_pour_copier(discipline: str, sous_discipline: Optional[str] = None, n: int = 5,
-                       chapitre: Optional[str] = None, difficulte: Optional[str] = None, epreuve: Optional[str] = None):
+                       chapitre: Optional[str] = None, difficulte: Optional[str] = None, epreuve: Optional[str] = None,
+                       type_item: Optional[str] = None, exigence: Optional[str] = None):
     """Commande prête à coller dans un assistant IA si l'API n'est pas configurée."""
     with connect() as con:
         cmd = generation.composer_commande(con, discipline=discipline, sous_discipline=sous_discipline, n=n,
-                                           chapitre=chapitre, difficulte=difficulte, epreuve_code=epreuve, type_item=type_item)
+                                           chapitre=chapitre, difficulte=difficulte, epreuve_code=epreuve, type_item=type_item, exigence=exigence)
     return {"systeme": generation.PROMPT_SYSTEME, "commande": cmd}
+
+
+class ItemManuel(BaseModel):
+    epreuve_code: Optional[str] = None
+    discipline: str
+    sous_discipline: Optional[str] = None
+    chapitre: Optional[str] = None
+    savoir_essentiel: Optional[str] = None
+    difficulte: str = "moyen"
+    type_item: str = "classique"
+    competence: Optional[str] = None
+    titre: str
+    tige: str
+    propositions: list[str]
+    reponse: int
+    correction_detaillee: str
+    erreurs_distracteurs: Optional[str] = None
+    figure_svg: Optional[str] = None
+    figure_legende: Optional[str] = None
+
+
+@app.post("/api/items/manuel")
+def ajouter_item_manuel(m: ItemManuel, request: Request):
+    """Un enseignant ajoute une question qu'il a composée lui-même. Elle entre dans la file de relecture comme une question
+    générée (statut en attente) ; son auteur ne peut pas la valider lui-même."""
+    u = getattr(request.state, "utilisateur", None)
+    if not u:
+        raise HTTPException(401, "Connexion requise.")
+    props = [p.strip() for p in m.propositions]
+    if len(props) != 5 or any(not p for p in props):
+        raise HTTPException(400, "Cinq propositions non vides sont attendues.")
+    if len(set(props)) < 5:
+        raise HTTPException(400, "Deux propositions sont identiques.")
+    if not 1 <= m.reponse <= 5:
+        raise HTTPException(400, "La bonne réponse est un numéro de 1 à 5.")
+    if m.difficulte not in ("facile", "moyen", "difficile"):
+        raise HTTPException(400, "Difficulté : facile, moyen ou difficile.")
+    svg = (m.figure_svg or "").strip() or None
+    if svg:
+        import re as _re
+        if not svg.startswith("<svg") or _re.search(r"<script|<foreignObject|javascript:|\son\w+\s*=", svg, _re.I) or len(svg) > 200_000:
+            raise HTTPException(400, "Figure refusée : SVG attendu, sans script, 200 ko au plus.")
+    it = {"id": f"ENS-{uuid.uuid4().hex[:10]}", "discipline": m.discipline, "sous_discipline": m.sous_discipline, "chapitre": m.chapitre,
+          "savoir_essentiel": m.savoir_essentiel or m.chapitre or m.titre, "difficulte": m.difficulte,
+          "type_item": m.type_item if m.type_item in ("classique", "decision") else "classique", "competence": m.competence,
+          "titre": m.titre.strip(), "tige": m.tige.strip(), "propositions": props, "reponse": m.reponse,
+          "correction_detaillee": m.correction_detaillee.strip(), "erreurs_distracteurs": m.erreurs_distracteurs,
+          "figure_svg": svg, "figure_legende": m.figure_legende, "support": "figure" if svg else "aucun",
+          "observations": f"Rédigée par {u['nom']} ({u['identifiant']})."}
+    with connect() as con:
+        ids = generation.inserer_items(con, [it], epreuve_code=m.epreuve_code, modele=f"enseignant:{u['identifiant']}")
+        anomalies = generation.verifier_item(it)
+    return {"id": ids[0], "anomalies": anomalies}
+
+
+class Reinitialisation(BaseModel):
+    confirmation: str
+    garder_lots_prepares: bool = False
+
+
+@app.post("/api/reinitialiser")
+def reinitialiser(r: Reinitialisation, request: Request):
+    """Vide la banque de questions (toutes les questions produites, validées ou non, leurs relectures, corrections, lots de
+    génération, situations et résultats d'élèves). Les comptes, les programmes, les épreuves et les quotas sont conservés.
+    Irréversible. Réservé aux administrateurs ; exige la confirmation « RÉINITIALISER »."""
+    u = getattr(request.state, "utilisateur", None)
+    if not u or u["role"] != "admin":
+        raise HTTPException(403, "Réservé aux administrateurs.")
+    if r.confirmation.strip().upper() != "RÉINITIALISER":
+        raise HTTPException(400, "Confirmation attendue : RÉINITIALISER")
+    with connect() as con:
+        filtre = " WHERE id NOT LIKE 'FIG%'" if r.garder_lots_prepares else ""
+        filtre_item = " WHERE item_id NOT LIKE 'FIG%'" if r.garder_lots_prepares else ""
+        compte = {}
+        for table, f in (("relectures", filtre_item), ("corrections", filtre_item), ("items", filtre)):
+            compte[table] = con.execute(f"SELECT COUNT(*) FROM {table}{f}").fetchone()[0]
+            con.execute(f"DELETE FROM {table}{f}")
+        for table in ("lots_generation", "situations", "resultats"):
+            compte[table] = con.execute(f"SELECT COUNT(*) FROM {table}").fetchone()[0]
+            con.execute(f"DELETE FROM {table}")
+    return {"supprime": compte, "lots_prepares_conserves": r.garder_lots_prepares}
 
 
 class Import(BaseModel):

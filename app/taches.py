@@ -58,7 +58,7 @@ def _etape(tid: str, texte: str):
 
 # ------------------------------------------------------------------ travaux
 
-def _travail_epreuve(tid: str, code: str, serie: str | None):
+def _travail_epreuve(tid: str, code: str, serie: str | None, exigence: str | None = None):
     from .db import connect
 
     with connect() as con:
@@ -75,7 +75,7 @@ def _travail_epreuve(tid: str, code: str, serie: str | None):
         nom = q["discipline"] + (f" / {q['sous_discipline']}" if q["sous_discipline"] else "")
         try:
             r = generation.generer(discipline=q["discipline"], sous_discipline=q["sous_discipline"], n=q["nb_items"],
-                                   serie=serie, epreuve_code=code, numero_depart=dep)
+                                   serie=serie, epreuve_code=code, numero_depart=dep, exigence=exigence)
             _etape(tid, f"{nom} : {len(r['ids'])}/{q['nb_items']} items reçus")
             return {"quota": nom, "nb": len(r["ids"]), "usage": r["usage"], "anomalies": r["anomalies_serie"]}
         except Exception as e:  # noqa: BLE001
@@ -103,8 +103,8 @@ def _travail_situation(tid: str, **kw):
     return r
 
 
-def lancer_epreuve(code: str, serie: str | None = None) -> str:
-    return _lancer(f"Épreuve {code}" + (f", série {serie}" if serie else ""), _travail_epreuve, code, serie)
+def lancer_epreuve(code: str, serie: str | None = None, exigence: str | None = None) -> str:
+    return _lancer(f"Épreuve {code}" + (f", série {serie}" if serie else ""), _travail_epreuve, code, serie, exigence)
 
 
 def lancer_items(**kw) -> str:

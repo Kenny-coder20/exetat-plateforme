@@ -32,14 +32,50 @@ class GenerationError(Exception):
 
 # ---------------------------------------------------------------- commandes
 
-def repartition_difficulte(n: int) -> dict[str, int]:
-    """25 / 50 / 25 arrondi : 15 -> 4/7/4 ; 20 -> 5/10/5 ; 6 -> 1/3/2 (ajusté)."""
-    f = round(n * 0.25)
-    d = round(n * 0.25)
+EXIGENCES = {  # niveau d'exigence choisi dans l'atelier -> part facile / moyen / difficile
+    "standard": (0.25, 0.50, 0.25),
+    "renforce": (0.10, 0.40, 0.50),
+    "selection": (0.00, 0.30, 0.70),
+}
+EXIGENCE_LIBELLES = {"standard": "standard (25 / 50 / 25)", "renforce": "renforcé (10 / 40 / 50)", "selection": "sélection (0 / 30 / 70)"}
+
+
+def exigence_normalisee(exigence: str | None) -> str:
+    e = (exigence or os.environ.get("EXIGENCE_DEFAUT") or "standard").strip().lower()
+    return e if e in EXIGENCES else "standard"
+
+
+def repartition_difficulte(n: int, exigence: str | None = None) -> dict[str, int]:
+    """Répartition arrondie selon le niveau d'exigence : standard 25/50/25 (15 -> 4/7/4), renforcé 10/40/50, sélection 0/30/70."""
+    pf, pm, pd = EXIGENCES[exigence_normalisee(exigence)]
+    f = round(n * pf)
+    d = round(n * pd)
     m = n - f - d
     if m < 0:
         m, d = 0, n - f
     return {"facile": f, "moyen": m, "difficile": d}
+
+
+# Ce qui fait la difficulté d'un item : un critère vérifiable, pas une étiquette.
+RESSORTS_DIFFICILE = [
+    "au moins trois étapes de raisonnement enchaînées",
+    "une donnée superflue dans l'énoncé, à écarter",
+    "une donnée manquante, à déduire d'une autre (relation, définition, ordre de grandeur connu)",
+    "deux chapitres combinés dans la même résolution",
+    "sens inversé : le résultat est donné, il faut retrouver la condition ou la cause qui l'a produit",
+    "analyse d'une démarche erronée : repérer l'étape fausse dans un raisonnement ou un document",
+]
+
+CONSIGNE_DIFFICULTE = """NIVEAUX DE DIFFICULTÉ (critères vérifiables, à respecter item par item)
+- facile : UNE étape (une formule appliquée, une lecture directe, une définition reconnue). Compétence : connaître, appliquer.
+- moyen : DEUX étapes, dont une conversion d'unités, une donnée à extraire d'un tableau ou d'une figure, ou un choix de méthode. Compétence : appliquer, interpréter.
+- difficile : le ressort indiqué dans le plan de l'item (étapes multiples, donnée superflue, donnée manquante, deux chapitres, sens inversé, démarche erronée) ET une compétence haute : analyser, transférer d'un chapitre à une situation d'un autre, critiquer, décider. Jamais « difficile » par la seule longueur ou l'ambiguïté de l'énoncé.
+- Le champ `observations` d'un item difficile indique en une ligne le ressort utilisé et les étapes attendues (ex. « 3 étapes : P = UI, E = Pt, coût = E × tarif ; donnée superflue : la hauteur du local »).
+DISTRACTEURS EXIGEANTS (tous niveaux)
+- Chaque distracteur résulte d'une erreur précise ET donne un résultat du même ordre de grandeur que la bonne réponse ; aucun n'est éliminable par son unité, sa taille ou son invraisemblance.
+- Au moins un distracteur est le résultat d'une étape intermédiaire (l'élève qui s'arrête trop tôt) ; un autre, l'erreur de méthode la plus fréquente du chapitre (formule voisine, facteur oublié, inversion).
+- Pour les items « décision » : les justifications fausses sont numériquement exactes mais appliquées au mauvais critère, à la mauvaise grandeur ou à la mauvaise condition.
+- Le champ `erreurs_distracteurs` nomme l'erreur de chaque distracteur ; un distracteur sans erreur nommable est à remplacer."""
 
 
 def repartir_chapitres(con, discipline: str, sous_discipline: str | None, n: int) -> list[str]:
@@ -132,7 +168,8 @@ def consigne_actualite() -> str:
 def composer_commande(con, *, discipline: str, sous_discipline: str | None, n: int,
                       chapitre: str | None = None, difficulte: str | None = None,
                       serie: str | None = None, jour: int | None = None, epreuve_code: str | None = None,
-                      type_item: str | None = None) -> str:
+                      type_item: str | None = None, exigence: str | None = None) -> str:
+    exigence = exigence_normalisee(exigence)
     if chapitre:
         chapitres = [chapitre] * n
     else:
@@ -140,7 +177,7 @@ def composer_commande(con, *, discipline: str, sous_discipline: str | None, n: i
     if difficulte:
         diffs = [difficulte] * n
     else:
-        rep = repartition_difficulte(n)
+        rep = repartition_difficulte(n, exigence)
         diffs = ["facile"] * rep["facile"] + ["moyen"] * rep["moyen"] + ["difficile"] * rep["difficile"]
         # entrelacer pour éviter trois difficiles consécutifs
         diffs = sorted(diffs, key=lambda d: DIFFICULTES.index(d))
@@ -148,18 +185,28 @@ def composer_commande(con, *, discipline: str, sous_discipline: str | None, n: i
     ctx = plan_contextes(n)
     types = plan_types(discipline, n, type_item)
     libelle_type = {"classique": "classique", "decision": "DÉCISION (QCM situationnel à calcul justificatif implicite : aucune consigne de calcul dans l'énoncé ; 5 propositions « décision + car + justification chiffrée »)"}
-    plan = "\n".join(
-        f"- Item {i+1} : chapitre « {c} », difficulté {d}, type {libelle_type[t]}\n    contexte imposé → {decrire(ctx[i])}"
-        for i, (c, d, t) in enumerate(zip(chapitres, diffs, types))
-    )
+    ressorts = iter(RESSORTS_DIFFICILE * (n // len(RESSORTS_DIFFICILE) + 1))
+    lignes = []
+    for i, (c, d, t) in enumerate(zip(chapitres, diffs, types)):
+        ligne = f"- Item {i+1} : chapitre « {c} », difficulté {d}, type {libelle_type[t]}"
+        if d == "difficile":
+            ligne += f"\n    ressort de difficulté imposé → {next(ressorts)}"
+        elif d == "moyen":
+            ligne += "\n    deux étapes (dont une conversion, une lecture de donnée ou un choix de méthode)"
+        else:
+            ligne += "\n    une seule étape"
+        ligne += f"\n    contexte imposé → {decrire(ctx[i])}"
+        lignes.append(ligne)
+    plan = "\n".join(lignes)
     sd = f" (sous-discipline : {sous_discipline})" if sous_discipline else ""
     s = f", série {serie}" if serie else ""
     j = f", épreuve {epreuve_code}" if epreuve_code else ""
     retours_txt = consignes_pour(con, discipline, sous_discipline, epreuve_code)
     actu_txt = consigne_actualite() if est_actualite(discipline) else ""
     return (
-        f"COMMANDE : génère {n} items de {discipline}{sd}{j}{s} (Examen d'État, E.32), selon le plan suivant.\n"
+        f"COMMANDE : génère {n} items de {discipline}{sd}{j}{s} (Examen d'État, E.32), niveau d'exigence {EXIGENCE_LIBELLES[exigence]}, selon le plan suivant.\n"
         f"{plan}\n\n"
+        f"{CONSIGNE_DIFFICULTE}\n\n"
         f"{CONSIGNE_VARIETE}\n"
         + (actu_txt + "\n" if actu_txt else "")
         + (retours_txt + "\n" if retours_txt else "")
@@ -335,11 +382,13 @@ def inserer_items(con, items: list[dict], *, option_code=None, jour=None, epreuv
 
 def generer(*, discipline: str, sous_discipline: str | None = None, n: int = 5, chapitre: str | None = None,
             difficulte: str | None = None, jour: int | None = None, serie: str | None = None,
-            epreuve_code: str | None = None, numero_depart: int = 1, type_item: str | None = None) -> dict:
+            epreuve_code: str | None = None, numero_depart: int = 1, type_item: str | None = None,
+            exigence: str | None = None) -> dict:
     """Génère n items d'une discipline et les enregistre en attente de validation."""
     with connect() as con:
         commande = composer_commande(con, discipline=discipline, sous_discipline=sous_discipline, n=n,
-                                     chapitre=chapitre, difficulte=difficulte, serie=serie, epreuve_code=epreuve_code, type_item=type_item)
+                                     chapitre=chapitre, difficulte=difficulte, serie=serie, epreuve_code=epreuve_code, type_item=type_item,
+                                     exigence=exigence)
         lot = con.execute("INSERT INTO lots_generation(commande, modele, nb_demandes) VALUES(?,?,?)",
                           (commande, MODELE, n)).lastrowid
         try:

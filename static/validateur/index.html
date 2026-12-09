@@ -120,7 +120,7 @@
   <div><label class="ch">Option (nomenclature E.32)</label><select id="opt"></select></div>
   <div><label class="ch">Jour de l'examen</label><select id="jour"></select></div>
   <div><label class="ch">Matière</label><select id="disc"><option value="">Toutes les matières</option></select></div>
-  <div class="onglets"><button class="on" data-vue="relire">Relire</button><button data-vue="produire" id="ong-produire">Produire</button><button data-vue="banque">Banque</button><button data-vue="qualite" id="ong-qualite" hidden>Qualité</button><button data-vue="comptes" id="ong-comptes" hidden>Comptes</button></div>
+  <div class="onglets"><button class="on" data-vue="relire">Relire</button><button data-vue="produire" id="ong-produire">Produire</button><button data-vue="rediger">Rédiger</button><button data-vue="banque">Banque</button><button data-vue="qualite" id="ong-qualite" hidden>Qualité</button><button data-vue="comptes" id="ong-comptes" hidden>Comptes</button></div>
 </div></div>
 
 <main>
@@ -150,6 +150,31 @@
       <div class="carte" id="fiche"><div class="vide"><h2>Choisissez une question dans la liste</h2>Vous la verrez d'abord exactement comme l'élève, sans la réponse : choisissez celle qui vous paraît juste. La clé et la correction s'affichent ensuite, et vous pourrez valider, corriger directement dans le texte, ou rejeter.</div></div>
     </div>
 
+    <div id="vue-rediger" hidden>
+      <div class="carte">
+        <h2>Rédiger une question à la main</h2>
+        <p class="muted">Une question que vous avez composée vous-même entre dans la file « À relire » comme les questions de l'assistant : un autre enseignant la relit à l'aveugle et la valide, la corrige ou la rejette. Vous ne pouvez pas valider votre propre question. Elle doit respecter la charte : un seul savoir, énoncé de 35 à 75 mots avec une question directe, cinq propositions de même nature, une seule bonne réponse, chaque distracteur lié à une erreur d'élève, correction lisible par un élève seul.</p>
+        <div class="form-ligne">
+          <div><label class="ch">Matière</label><select id="m-disc"></select></div>
+          <div><label class="ch">Chapitre</label><select id="m-chap"></select></div>
+          <div><label class="ch">Difficulté</label><select id="m-diff"><option value="facile">Facile : une étape</option><option value="moyen" selected>Moyen : deux étapes</option><option value="difficile">Difficile : trois étapes ou plus, donnée superflue ou manquante, deux chapitres</option></select></div>
+          <div><label class="ch">Type</label><select id="m-type"><option value="classique">Classique</option><option value="decision">Décision (calcul implicite)</option></select></div>
+        </div>
+        <div class="form-ligne"><div><label class="ch">Titre (thème bref dans un cadre situé)</label><input class="txt" id="m-titre" maxlength="120"></div><div><label class="ch">Savoir essentiel évalué</label><input class="txt" id="m-savoir" maxlength="160"></div></div>
+        <label class="ch">Énoncé <span class="muted" id="m-mots">0 mot</span></label><textarea id="m-tige" rows="4"></textarea>
+        <div class="form-ligne" id="m-props">
+          <div><label class="ch">Proposition 1</label><input class="txt" data-p="1"></div><div><label class="ch">Proposition 2</label><input class="txt" data-p="2"></div><div><label class="ch">Proposition 3</label><input class="txt" data-p="3"></div><div><label class="ch">Proposition 4</label><input class="txt" data-p="4"></div><div><label class="ch">Proposition 5</label><input class="txt" data-p="5"></div>
+          <div><label class="ch">Bonne réponse</label><select id="m-rep"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div>
+        </div>
+        <label class="ch">Correction détaillée (lisible par un élève seul)</label><textarea id="m-corr" rows="4"></textarea>
+        <label class="ch">Erreur derrière chaque distracteur (facultatif, ex. « 2 : unité oubliée ; 3 : formule inversée »)</label><input class="txt" id="m-err">
+        <details style="margin-top:8px"><summary>Figure (facultatif) : fichier SVG et légende</summary>
+          <div class="form-ligne"><div><label class="ch">Fichier SVG</label><input type="file" id="m-svg" accept=".svg,image/svg+xml"></div><div><label class="ch">Légende</label><input class="txt" id="m-leg"></div></div>
+          <div id="m-apercu" class="figure"></div></details>
+        <div class="actions"><button class="btn" id="m-go">Soumettre à la relecture</button><span class="muted" id="m-res"></span></div>
+      </div>
+    </div>
+
     <div id="vue-produire" hidden>
       <div class="carte">
         <h2>Produire des questions</h2>
@@ -162,6 +187,7 @@
           <div id="g-mat" hidden><label class="ch">Matière</label><select id="g-disc"></select></div>
           <div id="g-chap-b" hidden><label class="ch">Chapitre (facultatif)</label><select id="g-chap"><option value="">Au choix de l'assistant, selon le programme</option></select></div>
           <div id="g-n-b" hidden><label class="ch">Nombre</label><select id="g-n"><option>5</option><option>6</option><option>8</option><option>10</option><option>15</option></select></div>
+          <div id="g-exig-b"><label class="ch">Niveau d'exigence</label><select id="g-exigence"><option value="standard">Standard : 25 % faciles, 50 % moyennes, 25 % difficiles</option><option value="renforce">Renforcé : 10 % faciles, 40 % moyennes, 50 % difficiles</option><option value="selection">Sélection : 30 % moyennes, 70 % difficiles</option></select><div class="muted" style="margin-top:4px">Difficile = au moins trois étapes, une donnée superflue ou manquante, deux chapitres combinés, ou une démarche à critiquer ; distracteurs du même ordre de grandeur.</div></div>
           <div id="g-type-b" hidden><label class="ch">Type de questions</label><select id="g-type"><option value="">Mélange selon la matière (recommandé)</option><option value="classique">Classiques : valeur, identification, interprétation</option><option value="decision">Décision : situation à trancher, calcul implicite</option></select></div>
         </div>
         <div class="actions"><button class="btn" id="g-go">Lancer la production</button><span class="muted" id="g-ep"></span></div>
@@ -199,12 +225,19 @@
         <div class="carte"><h2>Chapitres les plus retouchés ou rejetés</h2><div id="q-chap"></div></div>
         <div class="carte"><h2>Ce que les enseignants corrigent</h2><div id="q-champs"></div></div>
       </div>
+      <div class="carte" style="margin-top:14px"><h2>Difficulté annoncée, difficulté constatée</h2>
+        <p class="muted">Taux de réussite des enseignants à l'aveugle (clé finale) et des élèves (résultats synchronisés) selon le niveau affiché par la question. Une question « difficile » réussie par plus de 85 % des élèves (10 réponses au moins) est comptée comme trop facile : à relever ou à rétiquetter.</p>
+        <table class="comptes" id="q-difficulte"></table></div>
       <div class="carte" style="margin-top:14px"><div class="q-ent"><h2>Relecteurs</h2><span class="muted" id="q-req"></span></div>
         <p class="muted">La concordance se mesure avec la clé <b>finale</b> (après corrections) : contredire une clé qui s'avère fausse est une détection, pas une erreur. Les relectures de moins de 8 secondes sont comptées à part.</p>
         <table class="comptes" id="q-relecteurs"></table></div>
       <div class="carte" style="margin-top:14px"><h2>Questions contestées</h2><p class="muted">Au moins un enseignant a choisi une autre réponse que la clé finale : à faire relire en priorité par un second enseignant.</p><table class="comptes" id="q-suspects"></table></div>
       <div class="carte" style="margin-top:14px"><h2>Consignes qui seront transmises à l'assistant</h2><div class="form-ligne"><div><label class="ch">Matière</label><select id="q-cdisc"></select></div><div><button class="btn sec" id="q-voir">Voir les consignes</button></div></div><pre id="q-consignes" class="journal" style="white-space:pre-wrap;max-height:360px"></pre></div>
       <div class="carte" style="margin-top:14px"><h2>Dernières décisions</h2><table class="comptes" id="q-recents"></table></div>
+      <div class="carte" style="margin-top:14px" id="q-reset" hidden><h2>Réinitialiser la banque</h2>
+        <p class="muted">Supprime toutes les questions (produites, validées, rejetées), leurs relectures et corrections, les exercices de synthèse, les lots de génération et les résultats d'élèves. Les comptes, les programmes, les épreuves et les quotas sont conservés. Cette opération est irréversible.</p>
+        <div class="form-ligne"><div><label class="ch">Tapez RÉINITIALISER pour confirmer</label><input class="txt" id="r-conf" placeholder="RÉINITIALISER"></div><div><label class="ch">Lots préparés (questions à figures)</label><select id="r-lots"><option value="0">Supprimer aussi</option><option value="1">Conserver</option></select></div><div><button class="btn" id="r-go">Réinitialiser</button></div></div>
+        <div class="muted" id="r-res"></div></div>
     </div>
 
     <div id="vue-comptes" hidden>
@@ -269,16 +302,33 @@ function majEpreuve() {
   const discs = [...new Set(qs.map(q => q.discipline))];
   $('#disc').innerHTML = '<option value="">Toutes les matières</option>' + discs.map(d => `<option>${esc(d)}</option>`).join('');
   $('#g-disc').innerHTML = discs.map(d => `<option>${esc(d)}</option>`).join(''); majChapitres();
+  $('#m-disc').innerHTML = discs.map(d => `<option>${esc(d)}</option>`).join(''); majChapitresManuel();
   $('#g-ep').textContent = `Épreuve ${ep.code}` + (ep.actif ? '' : ' — banque non ouverte');
   $('#g-go').disabled = !ep.actif;
   courant = null; $('#fiche').innerHTML = '<div class="vide"><h2>Choisissez une question dans la liste</h2>Vous répondez d\'abord comme un élève ; la clé et la correction s\'affichent ensuite.</div>';
   chargerFile(); chargerAvancement(); chargerSituations();
 }
+function majChapitresManuel() { const d = $('#m-disc').value; const chs = CFG.programme.filter(p => p.discipline === d); $('#m-chap').innerHTML = '<option value="">Chapitre non précisé</option>' + chs.map(c => `<option>${esc(c.chapitre)}</option>`).join(''); }
+$('#m-disc').onchange = majChapitresManuel;
+$('#m-tige').oninput = () => { const n = $('#m-tige').value.trim().split(/\s+/).filter(Boolean).length; $('#m-mots').textContent = n + (n > 1 ? ' mots' : ' mot') + (n && (n < 35 || n > 75) ? ' (35 à 75 attendus)' : ''); };
+let figureManuelle = null;
+$('#m-svg').onchange = async () => { const f = $('#m-svg').files[0]; figureManuelle = null; $('#m-apercu').innerHTML = ''; if (!f) return; const t = (await f.text()).trim(); if (!t.startsWith('<svg') || /<script|<foreignObject|javascript:|\son\w+\s*=/i.test(t) || t.length > 200000) { toast('Figure refusée : fichier SVG sans script, 200 ko au plus.'); $('#m-svg').value = ''; return; } figureManuelle = t; $('#m-apercu').innerHTML = t; };
+$('#m-go').onclick = async () => {
+  const props = [...$('#m-props').querySelectorAll('[data-p]')].map(i => i.value.trim());
+  const body = { epreuve_code: epCourante().code, discipline: $('#m-disc').value, chapitre: $('#m-chap').value || null, savoir_essentiel: $('#m-savoir').value.trim() || null, difficulte: $('#m-diff').value, type_item: $('#m-type').value, titre: $('#m-titre').value.trim(), tige: $('#m-tige').value.trim(), propositions: props, reponse: +$('#m-rep').value, correction_detaillee: $('#m-corr').value.trim(), erreurs_distracteurs: $('#m-err').value.trim() || null, figure_svg: figureManuelle, figure_legende: $('#m-leg').value.trim() || null };
+  if (!body.titre || !body.tige || !body.correction_detaillee || props.some(p => !p)) { toast('Titre, énoncé, cinq propositions et correction sont obligatoires.'); return; }
+  $('#m-go').disabled = true;
+  try { const r = await api('/api/items/manuel', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    $('#m-res').textContent = 'Question ' + r.id + ' soumise à la relecture.' + (r.anomalies.length ? ' À revoir par le relecteur : ' + r.anomalies.join(' ; ') + '.' : '');
+    toast('Question soumise.'); for (const id of ['m-titre', 'm-savoir', 'm-tige', 'm-corr', 'm-err', 'm-leg']) $('#' + id).value = ''; $('#m-props').querySelectorAll('[data-p]').forEach(i => i.value = ''); $('#m-svg').value = ''; figureManuelle = null; $('#m-apercu').innerHTML = ''; $('#m-mots').textContent = '0 mot'; chargerFile(); chargerAvancement();
+  } catch (e) { toast('Erreur : ' + e.message); }
+  $('#m-go').disabled = false;
+};
 function majChapitres() { const d = $('#g-disc').value; const chs = CFG.programme.filter(p => p.discipline === d); $('#g-chap').innerHTML = '<option value="">Au choix de l\'assistant, selon le programme</option>' + chs.map(c => `<option>${esc(c.chapitre)}</option>`).join(''); }
 $('#opt').onchange = () => { majJours(); majEpreuve(); }; $('#jour').onchange = majEpreuve; $('#disc').onchange = () => chargerFile(); $('#g-disc').onchange = majChapitres;
-document.querySelectorAll('.onglets [data-vue]').forEach(b => b.onclick = () => { vue = b.dataset.vue; document.querySelectorAll('.onglets [data-vue]').forEach(x => x.classList.toggle('on', x === b)); for (const v of ['relire', 'produire', 'banque', 'qualite', 'comptes']) $('#vue-' + v).hidden = v !== vue; if (vue === 'banque') chargerBanque(); if (vue === 'comptes') chargerComptes(); if (vue === 'qualite') chargerQualite(); });
+document.querySelectorAll('.onglets [data-vue]').forEach(b => b.onclick = () => { vue = b.dataset.vue; document.querySelectorAll('.onglets [data-vue]').forEach(x => x.classList.toggle('on', x === b)); for (const v of ['relire', 'produire', 'rediger', 'banque', 'qualite', 'comptes']) $('#vue-' + v).hidden = v !== vue; if (vue === 'banque') chargerBanque(); if (vue === 'comptes') chargerComptes(); if (vue === 'qualite') chargerQualite(); });
 document.querySelectorAll('[data-statut]').forEach(b => b.onclick = () => { statutFile = b.dataset.statut; document.querySelectorAll('[data-statut]').forEach(x => x.classList.toggle('on', x === b)); chargerFile(); });
-$('#g-quoi').onchange = () => { const q = $('#g-quoi').value; $('#g-mat').hidden = q === 'epreuve'; $('#g-chap-b').hidden = q === 'epreuve'; $('#g-n-b').hidden = q === 'epreuve'; $('#g-type-b').hidden = q !== 'matiere'; };
+$('#g-quoi').onchange = () => { const q = $('#g-quoi').value; $('#g-mat').hidden = q === 'epreuve'; $('#g-chap-b').hidden = q === 'epreuve'; $('#g-n-b').hidden = q === 'epreuve'; $('#g-type-b').hidden = q !== 'matiere'; $('#g-exig-b').hidden = q === 'situation'; };
 
 // ------------------------------------------------------------ file
 async function chargerFile() {
@@ -348,6 +398,7 @@ function afficherFiche(i, rel) {
   const anomalies = (i.observations || '').startsWith('ANOMALIES') ? i.observations.replace('ANOMALIES AUTO : ', '') : '';
   const mienne = rel || (i.ma_relecture ? { reponse_donnee: i.ma_relecture.reponse_donnee, cle: i.ma_relecture.cle_affichee, concordant: !!i.ma_relecture.concordant, id: i.ma_relecture.id, verdict: i.ma_relecture.verdict } : null);
   let bandeau = '';
+  if (i.auteur) bandeau = `<div class="revele"><b>Vous êtes l'auteur de cette question.</b> Un autre enseignant la relira à l'aveugle et la validera ; vous pouvez encore la corriger ou la retirer (rejet).</div>`;
   if (mienne) {
     if (mienne.concordant) bandeau = `<div class="revele ok"><b>Vous avez répondu ${mienne.reponse_donnee}, comme la clé.</b> Vérifiez maintenant la correction et les autres propositions.</div>`;
     else bandeau = `<div class="revele ko"><div><b>Vous avez répondu ${mienne.reponse_donnee} ; la clé prévue est ${mienne.cle}.</b><br>Après lecture de la correction, qu'en concluez-vous ?</div><div class="verdicts">${[['erreur_relecteur', "Je m'étais trompé(e)"], ['cle_fausse', 'La clé est fausse'], ['ambigu', 'Deux réponses défendables']].map(([v, l]) => `<button data-v="${v}" class="${mienne.verdict === v ? 'on' : ''}"><span>${l}</span></button>`).join('')}</div></div>`;
@@ -417,6 +468,7 @@ $('#g-go').onclick = async () => {
   const ep = epCourante(); const quoi = $('#g-quoi').value;
   let url = '/api/generer', body = { epreuve_code: ep.code };
   if (quoi === 'matiere') body = { ...body, discipline: $('#g-disc').value, chapitre: $('#g-chap').value || null, n: +$('#g-n').value, type_item: $('#g-type').value || null };
+  if (quoi !== 'situation') body = { ...body, exigence: $('#g-exigence').value };
   if (quoi === 'situation') { url = '/api/situations/generer'; body = { ...body, discipline: $('#g-disc').value, chapitre: $('#g-chap').value || null, n: Math.min(6, Math.max(4, +$('#g-n').value)) }; }
   try { const r = await api(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }); suivre(r.tache); } catch (e) { toast('Erreur : ' + e.message); }
 };
@@ -430,7 +482,7 @@ async function suivre(tid) {
   };
   tick();
 }
-$('#g-prompt').onclick = async () => { const ep = epCourante(); const p = new URLSearchParams({ discipline: $('#g-disc').value, n: $('#g-n').value, epreuve: ep.code }); if ($('#g-chap').value) p.set('chapitre', $('#g-chap').value); const r = await api('/api/prompt?' + p); await navigator.clipboard.writeText('INSTRUCTIONS :\n' + r.systeme + '\n\n' + r.commande); toast('Consigne copiée.'); };
+$('#g-prompt').onclick = async () => { const ep = epCourante(); const p = new URLSearchParams({ discipline: $('#g-disc').value, n: $('#g-n').value, epreuve: ep.code, exigence: $('#g-exigence').value }); if ($('#g-chap').value) p.set('chapitre', $('#g-chap').value); const r = await api('/api/prompt?' + p); await navigator.clipboard.writeText('INSTRUCTIONS :\n' + r.systeme + '\n\n' + r.commande); toast('Consigne copiée.'); };
 async function chargerLots() {
   try { const lots = await api('/api/lots');
     $('#lots-table').innerHTML = lots.length ? `<tr><th>Lot</th><th>Questions</th><th>Avec figure</th><th>Déjà importées</th><th></th></tr>` + lots.map(l => `<tr><td>${esc(l.source)}<div class="muted">${Object.entries(l.disciplines).map(([d, n]) => esc(d) + ' ' + n).join(' · ')}</div></td><td>${l.nb}</td><td>${l.figures}</td><td>${l.importes}</td><td>${l.importes >= l.nb ? '<span class="pastille ok">importé</span>' : `<button class="btn sec" data-lot="${esc(l.fichier)}">Importer</button>`}</td></tr>`).join('') : '<tr><td class="muted">Aucun lot sur le serveur.</td></tr>';
@@ -486,6 +538,8 @@ async function chargerQualite() {
   $('#q-motifs').innerHTML = q.par_motif.length ? q.par_motif.map(m => `<div class="ligne-q" style="grid-template-columns:1fr auto"><span>${esc(m.cle)}</span><b>${m.n}</b></div>`).join('') + (q.par_motif_discipline.length ? '<details style="margin-top:8px"><summary>Détail par matière</summary>' + q.par_motif_discipline.map(m => `<div class="muted">${esc(m.discipline)} — ${esc(m.motif)} : ${m.n}</div>`).join('') + '</details>' : '') : '<p class="muted">Aucun rejet sur la période.</p>';
   $('#q-chap').innerHTML = q.par_chapitre.length ? lignesTaux(q.par_chapitre) : '<p class="muted">Pas encore assez de relectures par chapitre (3 minimum).</p>';
   $('#q-champs').innerHTML = q.champs_corriges.length ? q.champs_corriges.map(c => `<div class="ligne-q" style="grid-template-columns:1fr auto"><span>${esc(c.libelle)}</span><b>${c.n}</b></div>`).join('') : '<p class="muted">Aucune correction enregistrée.</p>';
+  $('#q-difficulte').innerHTML = `<tr><th>Niveau annoncé</th><th>Questions</th><th>Relectures</th><th>Réussite enseignants</th><th>Réponses d'élèves</th><th>Réussite élèves</th><th>Trop faciles</th></tr>` + (q.par_difficulte || []).map(d => `<tr><td>${esc(d.difficulte)}</td><td>${d.items}</td><td>${d.relectures}</td><td><b>${d.taux_enseignants == null ? '—' : d.taux_enseignants + ' %'}</b></td><td>${d.reponses_eleves}</td><td><b>${d.taux_eleves == null ? '—' : d.taux_eleves + ' %'}</b></td><td>${d.difficulte === 'difficile' ? (d.trop_faciles ? `<span class="pastille att">${d.trop_faciles}</span>` : '0') : ''}</td></tr>`).join('');
+  $('#q-reset').hidden = MOI.role !== 'admin';
   $('#q-req').textContent = q.relectures_requises > 1 ? `Publication après ${q.relectures_requises} relectures concordantes` : 'Publication après validation et une relecture concordante';
   const decis = Object.fromEntries(q.validateurs.map(v => [v.cle, v]));
   $('#q-relecteurs').innerHTML = q.relecteurs.length ? `<tr><th>Enseignant</th><th>Relectures</th><th>D'accord avec la clé finale</th><th>Détections</th><th>Erreurs reconnues</th><th>Ambiguïtés signalées</th><th>Temps médian</th><th>Trop rapides</th><th>Décisions · rejets</th></tr>` + q.relecteurs.map(r => { const d = decis[r.nom] || {}; return `<tr><td>${esc(r.nom || r.validateur)}<div class="muted">${r.disciplines.map(x => esc(x.discipline) + ' ' + x.relectures).join(' · ')}</div></td><td>${r.relectures}</td><td><b>${r.taux_concordance_final == null ? '—' : r.taux_concordance_final + ' %'}</b></td><td>${r.detections}</td><td>${r.erreurs_reconnues}</td><td>${r.ambigus}</td><td>${r.duree_mediane_s == null ? '—' : r.duree_mediane_s + ' s'}</td><td>${r.trop_rapides ? `<span class="pastille att">${r.trop_rapides}</span>` : '0'}</td><td class="muted">${d.n || 0} · ${d.rejets || 0}</td></tr>`; }).join('') : '<tr><td class="muted">Aucune relecture à l\'aveugle encore enregistrée.</td></tr>';
@@ -495,6 +549,7 @@ async function chargerQualite() {
   $('#q-consignes').textContent = '';
   $('#q-recents').innerHTML = `<tr><th>Date</th><th>Matière</th><th>Relecteur</th><th>Décision</th><th>Détail</th></tr>` + q.recents.map(r => { const dec = { valide: '<span class="pastille ok">validée</span>', rejete: '<span class="pastille ko">rejetée</span>', en_attente: '<span class="pastille att">enregistrée</span>' }[r.decision] || r.decision; let det = ''; if (r.champ) det = `<div class="diff"><b>${esc(({ tige: 'énoncé', reponse: 'bonne réponse', correction_detaillee: 'correction' })[r.champ] || r.champ)}</b> : <del>${esc((r.avant || '').slice(0, 140))}</del> <ins>${esc((r.apres || '').slice(0, 140))}</ins></div>`; if (r.motif) det += `<div class="muted">${esc(r.motif)}</div>`; if (r.observations) det += `<div class="muted">« ${esc(r.observations)} »</div>`; return `<tr><td class="muted" style="white-space:nowrap">${esc((r.date || '').replace('T', ' '))}</td><td>${esc(r.discipline || '')}</td><td>${esc(r.validateur || '')}</td><td>${dec}</td><td>${det || '<span class="muted">sans retouche</span>'}</td></tr>`; }).join('');
 }
+$('#r-go').onclick = async () => { const conf = $('#r-conf').value.trim(); if (conf.toUpperCase() !== 'RÉINITIALISER') { toast('Tapez RÉINITIALISER pour confirmer.'); return; } $('#r-go').disabled = true; try { const r = await api('/api/reinitialiser', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ confirmation: conf, garder_lots_prepares: $('#r-lots').value === '1' }) }); const s = r.supprime || {}; $('#r-res').textContent = `Supprimé : ${s.items || 0} questions, ${s.relectures || 0} relectures, ${s.corrections || 0} corrections, ${s.situations || 0} exercices, ${s.lots_generation || 0} lots, ${s.resultats || 0} résultats.`; toast('Banque réinitialisée.'); $('#r-conf').value = ''; chargerQualite(); } catch (e) { toast('Erreur : ' + e.message); } $('#r-go').disabled = false; };
 $('#q-voir').onclick = async () => { const r = await api('/api/qualite/consignes?discipline=' + encodeURIComponent($('#q-cdisc').value)); $('#q-consignes').textContent = r.consignes || 'Aucun retour encore mémorisé dans cette matière : la prochaine commande partira avec la charte seule.'; };
 
 async function chargerComptes() {

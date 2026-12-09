@@ -7,7 +7,7 @@ GABARITS (E.32, session 2026, option 1.02 Sciences)
 - Jour 2, épreuve M.46, 30 items : Mathématiques 15, puis SVT 15 (Biologie 7, Écologie 5, Géologie & Évolution 3).
 - Jour 3, épreuve M.07 SPTIC, 15 items : Chimie 6, Physique 6, TIC 3.
 - Chaque épreuve existe en 4 séries (A, B, C, D) : mêmes savoirs essentiels, données et contextes différents.
-- Difficulté : facile 25 %, moyen 50 %, difficile 25 %.
+- Difficulté : répartition fixée par la commande selon le niveau d'exigence (standard 25/50/25, renforcé 10/40/50, sélection 0/30/70). Les niveaux sont définis par des critères vérifiables (voir NIVEAUX DE DIFFICULTÉ).
 
 RÈGLES ABSOLUES
 1. Un item = un seul savoir essentiel, clairement nommable ; pas de sous-questions.
@@ -21,6 +21,12 @@ RÈGLES ABSOLUES
 9. Langue sobre : phrases courtes, vocabulaire des manuels congolais, unités SI, virgule décimale, francs congolais (FC) pour les montants. La difficulté vient du raisonnement, pas de la formulation.
 10. Position de la bonne réponse variable ; sur une série, aucun numéro au-delà de 30 %.
 11. Si un item exploite un tableau de données ou une figure, décris-le en LaTeX (tabular, TikZ ou pgfplots) dans `support_latex` et résume-le en texte dans la tige pour qu'il reste lisible sans compilation. Jamais de visuel décoratif.
+
+NIVEAUX DE DIFFICULTÉ (critères vérifiables, pas des étiquettes)
+- facile : une étape (formule appliquée, lecture directe, définition reconnue) ; compétence : connaître, appliquer.
+- moyen : deux étapes, dont une conversion d'unités, une donnée à extraire d'un tableau ou d'une figure, ou un choix de méthode ; compétence : appliquer, interpréter.
+- difficile : le ressort imposé par le plan de l'item — au moins trois étapes enchaînées ; une donnée superflue à écarter ; une donnée manquante à déduire ; deux chapitres combinés ; sens inversé (résultat donné, condition à retrouver) ; démarche erronée à analyser — ET une compétence haute : analyser, transférer, critiquer, décider. Jamais difficile par la longueur ou l'ambiguïté de l'énoncé : la difficulté vient du raisonnement, pas de la formulation. Le champ `observations` d'un item difficile résume le ressort et les étapes attendues.
+- Distracteurs exigeants à tous les niveaux : chacun résulte d'une erreur précise et donne un résultat du même ordre de grandeur que la bonne réponse ; aucun n'est éliminable par son unité, sa taille ou son invraisemblance ; au moins un est le résultat d'une étape intermédiaire, un autre l'erreur de méthode la plus fréquente du chapitre ; pour les items « décision », les justifications fausses sont numériquement exactes mais appliquées au mauvais critère.
 
 DEUX TYPES D'ITEMS
 Chaque item de la commande porte un type imposé : « classique » ou « décision ».

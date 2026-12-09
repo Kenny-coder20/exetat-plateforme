@@ -102,6 +102,31 @@ Mise en œuvre dans l’atelier : la commande envoyée au modèle attribue à ch
 
 *Contrôles automatiques.* Un item « décision » dont l'énoncé contient « calcule », « détermine », « combien » ou « quelle est la valeur » est signalé ; de même si moins de quatre propositions comportent une justification (« car », « parce que », « puisque », « donc »).
 
+## 3.4. Niveaux de difficulté et exigence des distracteurs
+
+La difficulté se définit par des critères vérifiables, pas par une étiquette :
+
+> • **Facile** : une seule étape (une formule appliquée, une lecture directe, une définition reconnue). Compétence : connaître, appliquer.
+>
+> • **Moyen** : deux étapes, dont une conversion d’unités, une donnée à extraire d’un tableau ou d’une figure, ou un choix de méthode. Compétence : appliquer, interpréter.
+>
+> • **Difficile** : au moins un des ressorts suivants — trois étapes ou plus enchaînées ; une donnée superflue à écarter ; une donnée manquante à déduire d’une autre ; deux chapitres combinés ; sens inversé (le résultat est donné, il faut retrouver la condition qui l’a produit) ; une démarche erronée à analyser — et une compétence haute : analyser, transférer, critiquer, décider. Jamais difficile par la longueur ou l’ambiguïté de l’énoncé. Les observations de l’item indiquent le ressort et les étapes attendues, pour le relecteur.
+
+Les distracteurs portent la difficulté réelle d’un QCM : quand trois propositions sur cinq s’éliminent sans calcul, la question est facile quel que soit l’énoncé. Règles, à tous les niveaux :
+
+> • chaque distracteur résulte d’une erreur précise **et** donne un résultat du même ordre de grandeur que la bonne réponse ; aucun n’est éliminable par son unité, sa taille ou son invraisemblance ;
+>
+> • au moins un distracteur est le résultat d’une étape intermédiaire (l’élève qui s’arrête trop tôt) ; un autre, l’erreur de méthode la plus fréquente du chapitre (formule voisine, facteur oublié, inversion) ;
+>
+> • pour les items « décision », les justifications fausses sont numériquement exactes mais appliquées au mauvais critère, à la mauvaise grandeur ou à la mauvaise condition ;
+>
+> • un distracteur dont l’erreur ne peut pas être nommée est remplacé.
+
+**Niveau d’exigence** (choisi dans l’atelier à chaque production) : *standard* 25 % faciles, 50 % moyens, 25 % difficiles ; *renforcé* 10 / 40 / 50 ; *sélection* 0 / 30 / 70. L’onglet Qualité compare la difficulté annoncée à la difficulté constatée (réussite des enseignants à l’aveugle et des élèves) et signale les questions « difficiles » réussies par plus de 85 % des élèves.
+
+**Questions rédigées par les enseignants** : un enseignant peut composer une question dans l’atelier (onglet Rédiger). Elle suit le même circuit que les questions générées — relecture à l’aveugle, validation, publication — et son auteur ne peut pas la valider lui-même.
+ discipline
+
 # 4. Exigences de longueur et de lisibilité
 
 > • 35 à 75 mots pour la tige de la plupart des items.

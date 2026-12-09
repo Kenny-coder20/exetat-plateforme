@@ -28,7 +28,7 @@ services:
       - key: MODELE_IA
         value: claude-sonnet-5-5
       - key: EXETAT_DEMO
-        value: "1"
+        value: "0"
       - key: RELECTURES_REQUISES
         value: "1"
       - key: ACTUALITE_DEBUT
