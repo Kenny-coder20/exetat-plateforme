@@ -595,12 +595,14 @@ def reinitialiser(r: Reinitialisation, request: Request):
     if r.confirmation.strip().upper() != "RÉINITIALISER":
         raise HTTPException(400, "Confirmation attendue : RÉINITIALISER")
     with connect() as con:
-        filtre = " WHERE id NOT LIKE 'FIG%'" if r.garder_lots_prepares else ""
-        filtre_item = " WHERE item_id NOT LIKE 'FIG%'" if r.garder_lots_prepares else ""
+        # le motif passe en paramètre : un « % » littéral dans le SQL casse le pilote PostgreSQL
+        filtre = " WHERE id NOT LIKE ?" if r.garder_lots_prepares else ""
+        filtre_item = " WHERE item_id NOT LIKE ?" if r.garder_lots_prepares else ""
+        params = ("FIG%",) if r.garder_lots_prepares else ()
         compte = {}
         for table, f in (("relectures", filtre_item), ("corrections", filtre_item), ("items", filtre)):
-            compte[table] = con.execute(f"SELECT COUNT(*) FROM {table}{f}").fetchone()[0]
-            con.execute(f"DELETE FROM {table}{f}")
+            compte[table] = con.execute(f"SELECT COUNT(*) FROM {table}{f}", params).fetchone()[0]
+            con.execute(f"DELETE FROM {table}{f}", params)
         for table in ("lots_generation", "situations", "resultats"):
             compte[table] = con.execute(f"SELECT COUNT(*) FROM {table}").fetchone()[0]
             con.execute(f"DELETE FROM {table}")
