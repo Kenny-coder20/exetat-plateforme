@@ -601,10 +601,10 @@ def reinitialiser(r: Reinitialisation, request: Request):
         params = ("FIG%",) if r.garder_lots_prepares else ()
         compte = {}
         for table, f in (("relectures", filtre_item), ("corrections", filtre_item), ("items", filtre)):
-            compte[table] = con.execute(f"SELECT COUNT(*) FROM {table}{f}", params).fetchone()[0]
+            compte[table] = con.execute(f"SELECT COUNT(*) AS n FROM {table}{f}", params).fetchone()["n"]
             con.execute(f"DELETE FROM {table}{f}", params)
         for table in ("lots_generation", "situations", "resultats"):
-            compte[table] = con.execute(f"SELECT COUNT(*) FROM {table}").fetchone()[0]
+            compte[table] = con.execute(f"SELECT COUNT(*) AS n FROM {table}").fetchone()["n"]
             con.execute(f"DELETE FROM {table}")
     return {"supprime": compte, "lots_prepares_conserves": r.garder_lots_prepares}
 
