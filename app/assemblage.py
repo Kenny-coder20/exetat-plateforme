@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import hashlib
+from datetime import datetime
 
 import random
 
@@ -124,7 +125,9 @@ def banque_validee() -> dict:
         quotas = rows(con, "SELECT * FROM quotas ORDER BY epreuve_code, ordre")
         option_epreuves = rows(con, "SELECT * FROM option_epreuves ORDER BY option_code, jour")
         programme = rows(con, "SELECT discipline, sous_discipline, chapitre, poids, source FROM programme ORDER BY id")
-        items = [projeter(i) for i in rows(con, f"SELECT * FROM items WHERE {filtre_publiable()} AND situation_id IS NULL")]
+        bruts = rows(con, f"SELECT * FROM items WHERE {filtre_publiable()} AND situation_id IS NULL")
+        version = hashlib.sha1("|".join(sorted(f"{i['id']}:{i['version']}" for i in bruts)).encode()).hexdigest()[:12]
+        items = [projeter(i) for i in bruts]
         par_disc: dict[str, set] = {}
         for q in quotas:
             par_disc.setdefault(q["discipline"], set()).add(q["epreuve_code"])
@@ -144,4 +147,12 @@ def banque_validee() -> dict:
     from .situations import situations_validees
     sits = situations_validees()
     return {"options": options, "epreuves": epreuves, "quotas": quotas, "option_epreuves": option_epreuves,
-            "programme": programme, "items": items, "nb_items": len(items), "situations": sits, "nb_situations": len(sits), "figures": figures}
+            "programme": programme, "items": items, "nb_items": len(items), "situations": sits, "nb_situations": len(sits), "figures": figures,
+            "version": version, "generee_le": datetime.now().isoformat(timespec="minutes")}
+
+
+def version_banque() -> dict:
+    """Empreinte légère de la banque publiée, pour que l'application élève sache si une mise à jour existe."""
+    with connect() as con:
+        r = rows(con, f"SELECT id, version FROM items WHERE {filtre_publiable()} AND situation_id IS NULL ORDER BY id")
+    return {"version": hashlib.sha1("|".join(sorted(f"{i['id']}:{i['version']}" for i in r)).encode()).hexdigest()[:12], "nb_items": len(r)}

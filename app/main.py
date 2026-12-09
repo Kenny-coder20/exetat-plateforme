@@ -697,6 +697,11 @@ def api_chapitre(discipline: str, chapitre: str, n: int = 10, difficulte: Option
     return assemblage.assembler_chapitre(discipline, chapitre, n, difficulte, graine, code)
 
 
+@app.get("/api/banque/version")
+def api_banque_version():
+    return assemblage.version_banque()
+
+
 @app.get("/api/banque.json")
 def api_banque():
     """Banque validée + configuration : fichier embarqué par l'application élève (mode hors ligne)."""

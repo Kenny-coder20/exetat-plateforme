@@ -319,10 +319,15 @@ const h = new Date().getHours();
 $('#salutation').textContent = (h < 12 ? 'Bonjour. ' : h < 18 ? 'Bon après-midi. ' : 'Bonsoir. ') + 'Que révisons-nous aujourd\'hui ?';
 
 // ------------------------------------------------------------------ banque locale
-const FORMAT_BANQUE = 6; // changer ce numéro force le rechargement de la banque sur tous les appareils
+const FORMAT_BANQUE = 7; // changer ce numéro force le rechargement de la banque sur tous les appareils
 async function chargerBanque(force) {
   if (BANQUE && BANQUE.format !== FORMAT_BANQUE) force = true;
-  if (BANQUE && !force) { afficherBanque(); return; }
+  if (BANQUE && !force) {
+    afficherBanque();
+    // en ligne : si la banque publiée a changé, on la recharge sans rien demander
+    try { const v = await (await fetch('/api/banque/version', { cache: 'no-store' })).json(); if (v.version && v.version !== BANQUE.version) chargerBanque(true); } catch { }
+    return;
+  }
   try {
     const r = await fetch('/api/banque.json', { cache: 'no-store' }); if (!r.ok) throw 0;
     BANQUE = await r.json(); BANQUE.telechargee_le = new Date().toISOString(); BANQUE.format = FORMAT_BANQUE; DB.set('banque', BANQUE); afficherBanque(); if (force) toast('Banque mise à jour');
