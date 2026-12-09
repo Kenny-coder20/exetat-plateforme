@@ -1,4 +1,4 @@
-% Note de présentation — Plateforme EXETAT
+% Note technique — Plateforme EXETAT
 % Compilation : pdflatex note_fonctionnalites.tex (deux passes)
 \documentclass[11pt,a4paper]{article}
 \usepackage[utf8]{inputenc}
@@ -21,7 +21,7 @@
 \definecolor{ivoire}{HTML}{F7F4EC}
 \definecolor{encre2}{HTML}{5E6677}
 
-\hypersetup{colorlinks=true, linkcolor=nuit, urlcolor=nuit, pdftitle={Plateforme EXETAT — note de présentation}}
+\hypersetup{colorlinks=true, linkcolor=nuit, urlcolor=nuit, pdftitle={Plateforme EXETAT — note technique}}
 \titleformat{\section}{\color{nuit}\large\bfseries}{\thesection.}{0.6em}{}
 \titleformat{\subsection}{\color{nuit}\normalsize\bfseries}{\thesubsection.}{0.6em}{}
 \setlist[itemize]{leftmargin=1.4em, itemsep=2pt, topsep=3pt}
@@ -30,8 +30,8 @@
 
 \pagestyle{fancy}
 \fancyhf{}
-\fancyhead[L]{\small\color{encre2}Plateforme EXETAT — note de présentation}
-\fancyhead[R]{\small\color{encre2}Novembre 2026}
+\fancyhead[L]{\small\color{encre2}Plateforme EXETAT — note technique}
+\fancyhead[R]{\small\color{encre2}Décembre 2026}
 \fancyfoot[C]{\small\color{encre2}\thepage}
 \renewcommand{\headrulewidth}{0.3pt}
 
@@ -43,7 +43,7 @@
   {\color{or}\small\scshape Ministère de l'Éducation nationale — Examen d'État}\\[6pt]
   {\color{nuit}\LARGE\bfseries Plateforme EXETAT}\\[4pt]
   {\color{nuit}\large Préparation à l'Examen d'État par questions à choix multiples\\ conformes au programme national et à la nomenclature E.32}\\[6pt]
-  {\color{encre2}\small Note de présentation des fonctionnalités — version du 25 novembre 2026}
+  {\color{encre2}\small Note technique — présentation de la plateforme et de ses fonctionnalités — version du 9 décembre 2026}
 \end{center}
 
 \vspace{6pt}
@@ -54,10 +54,11 @@ Une plateforme en deux étages : un \textbf{atelier} où une intelligence artifi
 \section{Fidélité au cadre officiel}
 
 \begin{itemize}
-  \item \textbf{Nomenclature E.32 session 2026 intégrée en totalité} : 48 options, 4 jours d'épreuves, quotas de questions par matière et par sous-discipline, nombre de séries et durées. Une épreuve assemblée par la plateforme respecte mécaniquement le gabarit de l'option (par exemple, pour Sciences : jour 2, 30 questions dont 15 de mathématiques et 15 de SVT réparties en Biologie 7, Écologie 5, Géologie et Évolution 3).
+  \item \textbf{Nomenclature E.32 session 2026 intégrée en totalité} : 51 options, 4 jours d'épreuves, quotas de questions par matière et par sous-discipline, nombre de séries et durées. Une épreuve assemblée par la plateforme respecte mécaniquement le gabarit de l'option (par exemple, pour Sciences : jour 2, 30 questions dont 15 de mathématiques et 15 de SVT réparties en Biologie 7, Écologie 5, Géologie et Évolution 3).
   \item \textbf{Épreuves communes reconnues} : l'épreuve de culture générale du jour 1, partagée par plusieurs options, est produite et relue une fois et sert à toutes les options concernées.
-  \item \textbf{Programmes officiels chargés} : chaque question est rattachée à un chapitre du programme national en vigueur (sciences 2021, français 2009, civisme, histoire, géographie, disciplines pédagogiques, commerciales et techniques), avec la source du programme. Vingt-six épreuves sont aujourd'hui couvertes ; les programmes manquants sont signalés et ajoutables par simple import.
-  \item \textbf{Charte de rédaction et cahier des charges fusionnés} : micro-contexte de 35 à 75 mots, question directe, cinq propositions numérotées, une seule réponse exacte, distracteurs fondés sur les erreurs réelles des élèves, difficulté répartie 25~\% / 50~\% / 25~\%, corrigé détaillé en fin de série.
+  \item \textbf{Programmes chargés} : chaque question est rattachée à un chapitre du programme national, avec la source (programme officiel DIPROMAD, reconstitution à confirmer, ou sommaire de manuel conforme au programme en attendant le texte officiel). À ce jour, 155 des 234 disciplines du E.32 ont un programme (1~638 chapitres), 74 épreuves sur 111 sont ouvertes à la production et 19 options sont entièrement couvertes ; une épreuve s'ouvre automatiquement dès que toutes ses matières ont un programme. Les programmes manquants, essentiellement ceux des options techniques, artistiques et agricoles les plus spécialisées, font l'objet d'une demande à la DIPROMAD et s'ajoutent par simple import d'un tableau à quatre colonnes.
+  \item \textbf{Charte de rédaction et cahier des charges fusionnés} : micro-contexte de 35 à 75 mots, question directe, cinq propositions numérotées, une seule réponse exacte, distracteurs fondés sur les erreurs réelles des élèves, difficulté répartie 25~\% / 50~\% / 25~\% par défaut, corrigé détaillé en fin de série.
+  \item \textbf{Matière « Actualité »} : programme de quinze thèmes stables (vie nationale, Afrique, monde) ; à chaque session le jury fixe la période de référence ; les questions sont produites avec vérification documentaire en ligne au moment de la rédaction, sur des faits établis uniquement, avec la source citée dans la correction et une stricte neutralité.
 \end{itemize}
 
 \section{Qualité des questions}
@@ -68,11 +69,14 @@ Une plateforme en deux étages : un \textbf{atelier} où une intelligence artifi
   \item \textbf{Item « décision »} (QCM situationnel à calcul justificatif implicite) : l'énoncé ne demande aucun calcul, mais l'élève doit en conduire un pour choisir la bonne décision, le bon diagnostic ou la bonne justification parmi des décisions plausibles fondées sur des erreurs typiques. Ce type est imposé par quotas dans chaque série (environ une question sur deux en physique et chimie, deux sur cinq en mathématiques) et contrôlé automatiquement : toute consigne de calcul explicite ou toute proposition sans justification est signalée au relecteur.
 \end{itemize}
 
+\subsection{Difficulté définie par des critères vérifiables}
+Un niveau de difficulté n'est pas une étiquette : \textbf{facile} = une étape ; \textbf{moyen} = deux étapes, dont une conversion, une donnée à lire dans un tableau ou une figure, ou un choix de méthode ; \textbf{difficile} = un \emph{ressort} imposé à chaque question (au moins trois étapes enchaînées, une donnée superflue à écarter, une donnée manquante à déduire, deux chapitres combinés, sens inversé, démarche erronée à analyser) et une compétence haute (analyser, transférer, critiquer, décider). Les distracteurs sont du même ordre de grandeur que la bonne réponse, l'un d'eux est le résultat d'une étape intermédiaire, un autre l'erreur de méthode la plus fréquente ; un distracteur dont l'erreur ne peut pas être nommée est remplacé. Le \textbf{niveau d'exigence} se règle à chaque production : standard (25 / 50 / 25), renforcé (10 / 40 / 50) ou sélection (0 / 30 / 70). Le tableau de bord compare ensuite la difficulté annoncée à la difficulté constatée (réussite des enseignants à l'aveugle et des élèves) et signale les questions « difficiles » trop réussies.
+
 \subsection{Variété des contextes}
 Chaque question reçoit, avant même sa rédaction, un \textbf{contexte imposé} tiré sans répétition dans la série : une forme d'entrée (document à lire, donnée brute, objet observé, dialogue, décision d'un professionnel, événement collectif, erreur à repérer, fait historique\ldots), un univers (marché, atelier, pirogue, radio communautaire, centrale hydroélectrique, mine artisanale, tribunal de paix, savonnerie\ldots), et des règles strictes : au plus une question sur trois nomme un lieu, au moins une sur trois ne met en scène aucune personne, le cadre scolaire n'apparaît qu'une fois par série au plus. Fin du moule « dans une classe de telle ville, un élève\ldots ».
 
 \subsection{Questions avec schémas et graphiques}
-Courbes, tableaux de mesures, circuits, montages de laboratoire, figures géométriques, échiquiers de croisement, arbres généalogiques, frises : les figures sont \textbf{tracées par programme à partir de données exactes}, en format vectoriel, nettes sur tout écran, embarquées hors ligne et converties pour l'impression. La figure est toujours nécessaire à la résolution, jamais décorative. Un premier lot de 40 questions à figures pour l'option Sciences est en relecture.
+Courbes, tableaux de mesures, circuits, montages de laboratoire, figures géométriques, échiquiers de croisement, arbres généalogiques, frises : les figures sont \textbf{tracées par programme à partir de données exactes}, en format vectoriel, nettes sur tout écran, embarquées hors ligne et converties pour l'impression. La figure est toujours nécessaire à la résolution, jamais décorative. Des \textbf{gabarits paramétrés} tirent les valeurs, tracent la figure, calculent la clé et les distracteurs et produisent trois questions par figure (lecture, calcul ou interprétation, décision professionnelle). La banque compte aujourd'hui \textbf{3~639 questions à figures sur 1~193 figures}, en mathématiques, physique, chimie, SVT, géographie (diagrammes ombrothermiques, pyramides des âges), électricité, mécanique appliquée, résistance des matériaux, béton armé, statistique, démographie et organisation des entreprises. Une question sert à toutes les épreuves dont les quotas contiennent sa matière.
 
 \subsection{Exercices de synthèse}
 Format « situation étendue » : une situation documentée (texte, données, document) suivie de quatre à six questions indépendantes de difficulté croissante, à la manière des sujets de physique du baccalauréat, pour entraîner à la lecture longue et au raisonnement enchaîné.
@@ -83,6 +87,7 @@ Format « situation étendue » : une situation documentée (texte, données, do
   \item \textbf{Relecture à l'aveugle.} L'enseignant voit d'abord la question exactement comme l'élève, sans la réponse ni la correction, retenues côté serveur. Il choisit sa réponse ; la clé et la correction s'affichent ensuite. Un désaccord ouvre un choix : « je m'étais trompé », « la clé est fausse » (corrigée d'un clic), « deux réponses défendables ». Aucune question ne peut être validée sans cette étape. C'est le détecteur le plus sûr des clés fausses et des énoncés ambigus.
   \item \textbf{Fiche de relecture fluide.} Correction directe dans le texte (énoncé, propositions, correction), changement de la bonne réponse par un clic sur son numéro, six points de contrôle, décision par bouton ou raccourci clavier (V, E, R), passage à la question suivante. Huit motifs de rejet normalisés dont « figure ou tableau incorrect ». Aucun outil technique n'est exposé aux enseignants.
   \item \textbf{Comptes individuels et travail simultané.} Chaque enseignant dispose de ses identifiants et d'un rôle (administrateur, rédacteur, validateur) ; les sessions sont signées et sans état serveur, les décisions concurrentes sur une même question sont détectées (verrou optimiste). Des dizaines de relecteurs et des milliers d'élèves peuvent travailler en parallèle.
+  \item \textbf{Questions rédigées par les enseignants.} Un onglet « Rédiger » permet à tout enseignant de composer lui-même une question (matière, chapitre, difficulté, type, énoncé avec compteur de mots, cinq propositions, clé, correction, figure facultative). Elle entre dans la même file de relecture que les questions de l'assistant, avec les mêmes contrôles automatiques ; son auteur ne peut pas la valider lui-même.
   \item \textbf{Double relecture configurable.} Un paramètre fixe le nombre d'enseignants distincts devant, à l'aveugle, concorder avec la clé avant qu'une question validée soit publiée aux élèves.
 \end{itemize}
 
@@ -114,6 +119,7 @@ Format « situation étendue » : une situation documentée (texte, données, do
   \item \textbf{Assemblage automatique} d'épreuves conformes aux quotas, avec diversité des chapitres et position variable de la bonne réponse ; export imprimable pour les coordinateurs.
   \item \textbf{Import de lots préparés} (questions à figures, banques externes) sans doublon, avec les mêmes circuits de relecture.
   \item \textbf{Traçabilité complète} : version initiale et corrigée, validateur, date, motif, modèle de rédaction utilisé, lot de production.
+  \item \textbf{Administration} : comptes et rôles, import de programmes, import de lots, paramètres de session (période de l'actualité, exigence par défaut, nombre de relectures requises), réinitialisation de la banque sous confirmation.
   \item \textbf{Déploiement} : accessible en ligne sur une base de données partagée, ou installée localement en un clic sur un ordinateur isolé ; code et données sous le contrôle de l'institution.
 \end{itemize}
 
@@ -130,14 +136,15 @@ Exercices « nus », déconnectés de la vie & Micro-contextes congolais variés
 Relecture en lisant la bonne réponse & Relecture à l'aveugle : l'enseignant répond d'abord \\
 Qualité qui dépend de chaque rédacteur & Qualité qui s'améliore à chaque relecture, pour tous \\
 Accès conditionné à la connexion & Application hors ligne, mise à jour dès que possible \\
-Une option, un format & 48 options, quotas E.32, deux types d'items, figures \\
+Une option, un format & 51 options, quotas E.32, deux types d'items, figures \\
+Difficulté laissée à l'appréciation & Niveaux définis par critères vérifiables, exigence réglable, écart annoncé / constaté mesuré \\
 \bottomrule
 \end{tabular}
 \end{center}
 
 \vspace{8pt}
 \begin{encadre}[title=Prochaines étapes]
-Relecture du premier lot de questions à figures par les enseignants ; production de plusieurs centaines de questions à schémas et graphiques, par lots, pour les options scientifiques puis pour la culture générale ; complément des programmes des options techniques et commerciales ; passage à la double relecture dès que chaque matière compte deux enseignants.
+Relecture des 3~639 questions à figures par les enseignants ; production en niveau renforcé matière par matière et calibrage des ressorts de difficulté sur les relectures ; obtention auprès de la DIPROMAD des programmes des 79 disciplines manquantes ; gabarits de figures pour la comptabilité, l'économie, la topographie et le dessin technique ; passage à la double relecture dès que chaque matière compte deux enseignants ; ouverture progressive de l'application élève, option par option, à mesure que les banques sont validées.
 \end{encadre}
 
 \end{document}
